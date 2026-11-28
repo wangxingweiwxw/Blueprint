@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {handle} from '../worker/index.js';
+import {localPlan,normalizePlan,editorURL} from '../src/plan.js';
+const request=(body,token='secret')=>new Request('https://example.com/api/plan',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify(body)});
+test('local scene plan and editor URL preserve supported choices',()=>{const p=localPlan('穿长外套在雨天撑伞');assert.equal(p.pose,'rain');assert.equal(p.outfit,'coat');assert.match(editorURL(p),/studio.html/);assert.equal(normalizePlan({pose:'invented',color:'javascript:bad'}).pose,'like');});
+test('public health and unknown API',async()=>{assert.equal((await handle(new Request('https://example.com/api/health'),{})).status,200);assert.equal((await handle(new Request('https://example.com/api/nope'),{})).status,404);});
+test('AI is disabled without configuration and rejects wrong access code',async()=>{assert.equal((await handle(request({prompt:'雨天'}),{})).status,503);assert.equal((await handle(request({prompt:'雨天'},'bad'),{STUDIO_TOKEN:'secret'})).status,401);});
+test('AI response is normalized; upstream secrets are not returned',async()=>{const response=await handle(request({prompt:'雨天'}),{STUDIO_TOKEN:'secret',AI_API_KEY:'private',AI_MODEL:'model'},async()=>Response.json({choices:[{message:{content:JSON.stringify({pose:'rain',outfit:'coat',color:'invalid'})}}]}));assert.equal(response.status,200);const data=await response.json();assert.equal(data.plan.pose,'rain');assert.equal(data.plan.color,'#345dba');assert.ok(!JSON.stringify(data).includes('private'));});
+test('reject malformed input and cross-origin calls before generation',async()=>{const env={STUDIO_TOKEN:'secret'};assert.equal((await handle(request({prompt:''}),env)).status,400);const r=request({prompt:'雨天'});r.headers.set('Origin','https://other.example');assert.equal((await handle(r,env)).status,403);});

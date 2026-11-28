@@ -1,0 +1,20 @@
+{
+  "name": "blueprint-paper-studio",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-11-27",
+  "workers_dev": true,
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": [
+      "/api/*"
+    ]
+  },
+  "account_id": "8106635581af5c001f156a589fea132c",
+  "routes": [
+    {
+      "pattern": "blueprint.chipai.cc",
+      "custom_domain": true
+    }
+  ]
+}

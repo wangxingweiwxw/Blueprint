@@ -1,0 +1,10 @@
+node_modules
+dist
+.env*
+!.env.example
+
+.wrangler/
+.dev.vars*
+review/
+*.log
+preview-original-style.png

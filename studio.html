@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#08256f">
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<title>蓝图造物 · 原画角色工作室</title>
+<style>
+:root{
+  --cobalt-950:oklch(24% .105 272);--cobalt-900:oklch(31% .14 272);--cobalt-700:oklch(45% .19 270);
+  --ink:oklch(96% .018 240);--muted:oklch(84% .035 255);--line:oklch(90% .04 250 / .22);
+  --panel:oklch(25% .08 272 / .82);--accent:oklch(82% .12 82);--focus:oklch(88% .13 95);
+}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--cobalt-950);color:var(--ink)}
+body{font-family:"Avenir Next","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;font-size:16px;line-height:1.6}
+button,a,input{-webkit-tap-highlight-color:transparent}button,a{touch-action:manipulation}button{font:inherit}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.45}
+#scene{position:fixed;inset:0}#scene canvas{display:block;width:100%;height:100%;touch-action:none}
+.poster{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:var(--cobalt-900);transition:opacity .25s ease-out}
+.poster.is-ready{opacity:0;pointer-events:none}.poster img{width:min(52vw,340px);height:min(52vw,340px);object-fit:contain;filter:drop-shadow(0 24px 48px rgb(0 0 0 / .25))}
+.poster__copy{position:absolute;bottom:12vh;text-align:center}.poster__copy strong{display:block;font-size:18px;letter-spacing:.12em}.poster__copy span{color:var(--muted);font-size:14px}
+.topbar{position:fixed;z-index:10;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:24px 32px;pointer-events:none}
+.brand{display:flex;align-items:center;gap:12px;pointer-events:auto}.brand__mark{display:grid;place-items:center;width:42px;height:42px;border:1px solid var(--line);border-radius:50%;background:rgb(5 25 78 / .32)}
+.brand__mark svg{width:22px;height:22px}.brand__text{font-weight:700;letter-spacing:.12em;line-height:1.25}.brand__text small{display:block;font-size:10px;font-weight:500;letter-spacing:.22em;color:var(--muted)}
+.topbar__meta{display:flex;align-items:center;gap:12px;font-family:"DIN Alternate","Avenir Next",sans-serif;font-size:12px;letter-spacing:.14em;color:var(--muted)}
+.live-dot{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 5px rgb(255 220 140 / .1)}
+.intro{position:fixed;z-index:5;left:32px;top:50%;transform:translateY(-52%);width:min(30vw,380px);pointer-events:none}
+.intro__index{font-family:"DIN Alternate","Avenir Next",sans-serif;font-size:12px;letter-spacing:.2em;color:var(--accent);margin-bottom:20px}
+.intro h1{margin:0;font-size:clamp(38px,4.6vw,72px);line-height:1.02;letter-spacing:-.045em;font-weight:650}
+.intro h1 span{display:block;color:transparent;-webkit-text-stroke:1px rgb(232 244 255 / .62);font-size:.72em;letter-spacing:.02em;margin-top:10px}
+.intro p{max-width:32ch;margin:24px 0 0;color:var(--muted);font-size:15px;line-height:1.8}
+.intro__spec{display:flex;gap:24px;margin-top:28px}.intro__spec div{border-top:1px solid var(--line);padding-top:10px;min-width:92px}.intro__spec b{display:block;font-size:20px;font-weight:550}.intro__spec span{font-size:11px;letter-spacing:.12em;color:var(--muted)}
+.panel{position:fixed;z-index:12;right:28px;top:50%;transform:translateY(-48%);width:288px;padding:22px;border:1px solid var(--line);border-radius:24px;background:var(--panel);box-shadow:0 24px 80px rgb(0 10 45 / .24);backdrop-filter:blur(20px)}
+.panel__head{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}.panel__head h2{font-size:14px;margin:0;letter-spacing:.1em}.panel__head span{font-size:10px;color:var(--muted);letter-spacing:.16em}
+.control-label{display:block;margin:18px 0 9px;font-size:11px;letter-spacing:.14em;color:var(--muted)}
+.pose-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pose-btn{min-height:68px;padding:10px 12px;text-align:left;border:1px solid var(--line);border-radius:14px;background:rgb(19 54 132 / .32);color:var(--muted);transition:transform .18s ease-out,background .18s ease-out,color .18s ease-out,border-color .18s ease-out}
+.pose-btn:hover{transform:translateY(-2px);background:rgb(38 79 167 / .46);color:var(--ink)}.pose-btn:active{transform:translateY(0)}.pose-btn[aria-pressed="true"]{background:var(--ink);color:var(--cobalt-950);border-color:var(--ink)}
+.pose-btn svg{display:block;width:20px;height:20px;margin-bottom:5px}.pose-btn span{font-size:13px;font-weight:600}.pose-btn small{float:right;font-size:9px;opacity:.65;margin-top:4px}
+.segmented{display:grid;grid-template-columns:1fr 1fr;padding:3px;border:1px solid var(--line);border-radius:12px;background:rgb(3 22 71 / .34)}
+.segmented button{min-height:40px;border:0;border-radius:9px;background:transparent;color:var(--muted);font-size:13px;transition:background .18s ease-out,color .18s ease-out}.segmented button:hover{color:var(--ink)}.segmented button[aria-pressed="true"]{background:rgb(222 238 255 / .15);color:var(--ink)}
+.toggles{display:grid;gap:4px}.toggle-row{display:flex;align-items:center;justify-content:space-between;min-height:44px;color:var(--ink);font-size:13px;cursor:pointer}.toggle-row input{position:absolute;opacity:0;pointer-events:none}.switch{position:relative;width:40px;height:22px;border-radius:20px;background:rgb(190 215 255 / .18);border:1px solid var(--line);transition:background .18s ease-out}.switch::after{content:"";position:absolute;width:16px;height:16px;left:2px;top:2px;border-radius:50%;background:var(--muted);transition:transform .18s ease-out,background .18s ease-out}.toggle-row input:checked+.switch{background:var(--accent)}.toggle-row input:checked+.switch::after{transform:translateX(18px);background:var(--cobalt-950)}.toggle-row input:focus-visible+.switch{outline:3px solid var(--focus);outline-offset:3px}
+.panel__actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:18px}.action-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:12px;text-decoration:none;transition:background .18s ease-out,transform .18s ease-out}.action-btn:hover{background:rgb(222 238 255 / .1);transform:translateY(-1px)}.action-btn--primary{background:var(--accent);border-color:var(--accent);color:var(--cobalt-950);font-weight:700}.action-btn--primary:hover{background:oklch(88% .11 85)}.action-btn svg{width:16px;height:16px}
+.source{position:fixed;z-index:10;left:32px;bottom:28px;display:flex;align-items:center;gap:12px;padding:0;border:0;background:transparent;color:var(--ink);text-align:left}.source__thumb{position:relative;width:74px;height:54px;border:1px solid var(--line);border-radius:10px;overflow:hidden}.source__thumb img{width:100%;height:100%;object-fit:cover}.source__thumb svg{position:absolute;right:4px;bottom:4px;width:16px;height:16px;padding:3px;background:var(--cobalt-950);border-radius:4px}.source b{display:block;font-size:12px;letter-spacing:.08em}.source span{display:block;font-size:11px;color:var(--muted)}.source:hover .source__thumb{border-color:var(--accent)}
+.hint{position:fixed;z-index:8;bottom:30px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:14px;color:var(--muted);font-size:11px;letter-spacing:.08em;white-space:nowrap}.hint button{display:grid;place-items:center;width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:rgb(7 29 88 / .5);color:var(--ink)}.hint button:hover{background:rgb(222 238 255 / .12)}.hint svg{width:16px;height:16px}
+.model-tag{position:fixed;z-index:6;left:57%;top:18%;display:flex;align-items:center;gap:9px;color:var(--muted);font-size:10px;letter-spacing:.14em;pointer-events:none}.model-tag::before{content:"";width:32px;height:1px;background:var(--line)}
+dialog{width:min(880px,calc(100vw - 32px));max-height:90dvh;padding:0;border:1px solid var(--line);border-radius:24px;background:var(--cobalt-950);color:var(--ink);box-shadow:0 32px 100px rgb(0 0 0 / .4)}dialog::backdrop{background:rgb(2 12 42 / .76);backdrop-filter:blur(8px)}
+.dialog__head{display:flex;align-items:center;justify-content:space-between;padding:20px 24px}.dialog__head h2{margin:0;font-size:18px}.icon-btn{display:grid;place-items:center;width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:transparent;color:var(--ink)}.icon-btn:hover{background:rgb(222 238 255 / .1)}.icon-btn svg{width:20px;height:20px}.dialog__body{padding:0 24px 24px}.dialog__body img{display:block;width:100%;border-radius:14px;background:var(--cobalt-700)}.dialog__body p{margin:14px 0 0;color:var(--muted);font-size:14px}
+.toast{position:fixed;z-index:40;left:50%;bottom:92px;transform:translate(-50%,12px);padding:10px 16px;border:1px solid var(--line);border-radius:12px;background:var(--cobalt-950);color:var(--ink);font-size:13px;opacity:0;pointer-events:none;transition:opacity .18s ease-out,transform .18s ease-out}.toast.is-visible{opacity:1;transform:translate(-50%,0)}
+@media(max-width:1024px){.intro{left:24px;width:240px}.intro h1{font-size:42px}.intro p{font-size:14px}.intro__spec{display:none}.panel{right:20px;width:264px}.topbar{padding:20px 24px}.source{left:24px}.model-tag{display:none}}
+@media(max-width:760px){.topbar{padding:16px}.brand__mark{width:38px;height:38px}.brand__text{font-size:13px}.topbar__meta{font-size:10px}.topbar__meta span:last-child{display:none}.intro{top:86px;left:18px;transform:none;width:auto}.intro__index{display:none}.intro h1{font-size:28px;letter-spacing:-.02em}.intro h1 span{display:none}.intro p{display:none}.panel{top:auto;left:12px;right:12px;bottom:12px;transform:none;width:auto;padding:14px 16px;border-radius:20px}.panel__head{margin-bottom:8px}.control-label{margin:10px 0 6px}.pose-grid{grid-template-columns:repeat(4,1fr);gap:6px}.pose-btn{min-height:58px;padding:7px 6px;text-align:center;border-radius:11px}.pose-btn svg{width:17px;height:17px;margin:0 auto 2px}.pose-btn span{font-size:11px}.pose-btn small{display:none}.panel__lower{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:end}.toggles{gap:0}.toggle-row{min-height:36px;font-size:12px}.panel__actions{margin-top:10px}.source{left:16px;bottom:330px}.source__thumb{width:58px;height:44px}.source b{font-size:11px}.source span{font-size:10px}.hint{right:16px;left:auto;bottom:336px;transform:none}.hint span{display:none}.model-tag{display:none}.toast{bottom:320px;white-space:nowrap}.poster__copy{bottom:34vh}}
+@media(max-width:390px){.panel{padding:12px}.source{bottom:322px}.hint{bottom:328px}.pose-btn span{font-size:10px}.panel__head span{display:none}}
+.capture *,.capture *::before,.capture *::after{transition:none!important;animation:none!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
+</style>
+</head>
+<body>
+<div id="scene" role="img" aria-label="可交互的蓝图纸人三维模型，拖动旋转，滚轮缩放"></div>
+<div class="poster" id="poster">
+  <img src="./poster-rain.png" alt="撑伞人物蓝图静态预览">
+  <div class="poster__copy"><strong>正在唤醒纸人</strong><span id="loading-text">正在准备人物与情绪动作…</span></div>
+</div>
+<header class="topbar">
+  <div class="brand">
+    <div class="brand__mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 3 3 7.5v9L12 21l9-4.5v-9L12 3Z"/><path d="m3 7.5 9 4.5 9-4.5M12 12v9"/></svg></div>
+    <div class="brand__text">蓝图造物<small>BLUEPRINT STUDIO</small></div>
+  </div>
+  <div class="topbar__meta"><button class="action-btn action-btn--primary" id="open-image-studio" aria-haspopup="dialog">✦ 文字画蓝图</button><a class="action-btn" href="./">我的纸人</a></div>
+</header>
+<section class="intro" aria-labelledby="page-title">
+  <div class="intro__index">FROM SKETCH TO LITTLE FRIEND</div>
+  <h1 id="page-title">让纸上的你，<br>轻轻地站起来。<span>MAKE IT REAL.</span></h1>
+  <p>小发髻、细长四肢、简笔笑脸。沿着原稿的线条，为纸上的小人添一点厚度。</p>
+  <div class="reference-card"><div class="eyebrow">01 / PAPER PEOPLE</div><button id="open-paper-source" class="reference-open" aria-label="放大十五种表情原图"><img src="./paperpeople.png" alt="纸人十五种情绪和动作参考图"></button><p>15 种情绪，让纸人表达更多。<br>点击图片，放大对照原稿。</p></div>
+  <div class="process-note"><b>从灵感到蓝图</b><span>文字生成图片 · 3D 角色动作编辑</span><small>点击右上角「文字画蓝图」创作新图片。3D 角色独立编辑，生成的图片不会自动转换为模型。</small></div>
+</section>
+<aside class="panel" aria-label="人物模型控制台">
+  <div class="panel__head"><h2>捏一个小伙伴</h2><span>CHARACTER LAB</span></div>
+  <label class="control-label" for="edition">模型版本</label><select id="edition"><option value="toy">原画比例 · 新版</option><option value="original">原始 GLB · 对比</option></select>
+  <span class="control-label">姿态 / POSE</span>
+  <div class="pose-grid" role="group" aria-label="切换人物姿态">
+    <button class="pose-btn" data-pose="rain" aria-pressed="true" disabled><small>01</small><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 13a8 8 0 0 1 16 0H4Zm8-8v12m0 0a2 2 0 0 0 4 0"/></svg><span>雨天撑伞</span></button>
+    <button class="pose-btn" data-pose="run" aria-pressed="false" disabled><small>02</small><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="14" cy="4" r="2"/><path d="m10 21 2-6-3-3 3-5 4 3 4 1M5 12l3-2m-5 7h4"/></svg><span>向前奔跑</span></button>
+    <button class="pose-btn" data-pose="jump" aria-pressed="false" disabled><small>03</small><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="5" r="2"/><path d="m12 8-4 4-4-2m8-2 4 4 4-2M10 13l-3 7m7-7 3 7"/></svg><span>开心跳跃</span></button>
+    <button class="pose-btn" data-pose="phone" aria-pressed="false" disabled><small>04</small><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="5" r="2"/><path d="M10 8 8 20h8l-2-12m0 1 3 2 2-4"/></svg><span>通话时间</span></button>
+  </div>
+  <section class="paper-library" aria-label="纸人情绪动作库"><div class="library-heading"><span>原图情绪 / PAPER PEOPLE</span><a href="./paper-people.html" style="color:var(--accent)">查看 3D 图鉴 ↗</a></div><div id="paper-pose-grid" role="group" aria-label="新增情绪姿态"></div><p id="pose-note"></p></section>
+  <fieldset id="toy-settings"><legend class="control-label">造型 / PERSONALITY</legend>
+  <div class="wardrobe-row"><label for="outfit">服装<select id="outfit"><option value="auto">跟随原图姿态</option><option value="dress">上衣 + 短裙</option><option value="casual">休闲上衣 + 长裤</option><option value="coat">长外套</option></select></label><label for="hair">发型<select id="hair"><option value="auto">跟随原图姿态</option><option value="bun">小发髻</option><option value="double">双发髻</option><option value="beanie">针织帽</option></select></label></div>
+  <label class="range-label" for="head-size">头部比例 <output id="head-value">1.00×</output></label>
+  <input id="head-size" type="range" min="0.85" max="1.2" step="0.05" value="1">
+  <div class="edit-row"><label for="expression">今天的表情<select id="expression"><option value="smile">微微一笑</option><option value="joy">超级开心</option><option value="wow">哇！</option></select></label><label for="coat-color">外套颜色<input id="coat-color" type="color" value="#345dba"></label></div>
+  </fieldset>
+  <fieldset class="motion-tools" id="motion-settings"><label class="range-label" for="motion-speed">动作速度 <output id="speed-value">1.00×</output></label><input id="motion-speed" type="range" min="0.25" max="1.5" step="0.25" value="1"><label class="range-label" for="motion-progress">动作进度 <span>拖动定格 · 下方按钮继续播放</span></label><input id="motion-progress" type="range" min="0" max="99.9" step="1" value="0"></fieldset>
+  <div class="panel__lower">
+    <div>
+      <span class="control-label">材质 / MATERIAL</span>
+      <div class="segmented" role="group" aria-label="切换模型材质"><button data-material="solid" aria-pressed="true" disabled>柔光实体</button><button data-material="blueprint" aria-pressed="false" disabled>检查线框</button></div>
+      <span class="control-label">场景 / SCENE</span>
+      <div class="toggles">
+        <label class="toggle-row">雨滴效果<input id="rain-toggle" type="checkbox" checked disabled><span class="switch" aria-hidden="true"></span></label>
+        <label class="toggle-row">自动旋转<input id="rotate-toggle" type="checkbox" disabled><span class="switch" aria-hidden="true"></span></label>
+      </div>
+    </div>
+    <div class="panel__actions">
+      <button class="action-btn" id="reset-view" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>重置视角</button>
+      <a class="action-btn action-btn--primary" id="download-model" href="./blueprint-character.glb" download="蓝图纸人-撑伞.glb" aria-disabled="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v12m-5-5 5 5 5-5M4 19h16"/></svg>导出 GLB</a>
+    </div>
+  </div>
+<div class="sticker-tools"><label class="control-label" for="caption">表情包文案（选填）</label><input id="caption" maxlength="16" placeholder="今天也要开心呀" aria-label="表情包文案"><button id="export-png" class="action-btn action-btn--primary">导出透明表情包 ↗</button><small>PNG · 1024 × 1024 · 透明背景</small></div>
+</aside>
+<button class="source" id="open-source" aria-haspopup="dialog">
+  <span class="source__thumb"><img src="./blueprint-source.jpg" alt="原始人物蓝图缩略图"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 3H3v5m13-5h5v5M8 21H3v-5m13 5h5v-5"/></svg></span>
+  <span><b>查看原始蓝图</b><span>HAND-DRAWN / 492 × 369</span></span>
+</button>
+<div class="hint"><button id="play-toggle" aria-label="暂停动画" disabled><svg id="play-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h4v14H7zm6 0h4v14h-4z"/></svg></button><span>拖动旋转 · 滚轮缩放 · 右键平移</span></div>
+<div class="stage-title"><span>02 / 你的立体小伙伴</span><strong id="current-pose">雨天撑伞</strong><small>拖动，发现它的另一面</small><div class="view-controls" role="group" aria-label="标准观察视角"><button data-view="front">正面</button><button data-view="side">侧面</button><button data-view="back">背面</button><button data-view="perspective">透视</button><button data-view="face">表情特写</button></div></div><div class="model-tag" id="model-tag">POSE 01 / RAINY DAY</div>
+<dialog id="source-dialog" aria-labelledby="source-title">
+  <div class="dialog__head"><h2 id="source-title">原始人物蓝图</h2><button class="icon-btn" id="close-source" aria-label="关闭原始蓝图"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+  <div class="dialog__body"><img src="./blueprint-source.jpg" alt="包含奔跑、难过、雨天撑伞、跳跃和通话动作的手绘人物蓝图"><p>以同一角色的五种手绘动作作为建模依据；展示页保留其中四种可切换姿态，原画版为分部件参数化重建，可调整比例、表情和颜色并导出 GLB；原始 GLB 保留供对比。</p></div>
+</dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<dialog id="paper-source-dialog" aria-labelledby="paper-source-title"><div class="dialog__head"><h2 id="paper-source-title">Paper People · 15 种表情与动作</h2><button class="icon-btn" id="close-paper-source" aria-label="关闭表情原图">×</button></div><div class="dialog__body"><img src="./paperpeople.png" alt="包含开心、喜欢、思考、兴奋、难过、快跑、生气、害羞、惊讶、指责、放松、阅读、睡觉、喝茶、再见的原图"><p>保留图中的发髻、服装层次、情绪和手势，延续修长的人体比例；侧面与背面按立体结构补全。</p></div></dialog>
+<div id="hud" hidden></div>
+<dialog id="image-studio" aria-labelledby="image-studio-title">
+  <div class="dialog__head"><div><small class="image-eyebrow">WORDS → BLUEPRINT</small><h2 id="image-studio-title">一句话，画出纸人的小世界。</h2></div><button class="icon-btn" id="close-image-studio" aria-label="关闭文字画蓝图">×</button></div>
+  <div class="image-workspace">
+    <form id="image-form">
+      <label for="image-prompt">想让纸人做些什么？</label><textarea id="image-prompt" rows="6" maxlength="1200" minlength="2" required placeholder="例如：扎着小发髻的纸人，穿长外套，在雨中撑伞等公交，脚边有一只小猫。"></textarea>
+      <div class="image-count"><span>动作、表情、服装、场景都可以写</span><span id="image-count">0 / 1200</span></div>
+      <div class="prompt-chips" aria-label="描述灵感"><button type="button" data-image-prompt="扎着小发髻的纸人，穿长外套，在雨中撑伞等公交，脚边有一只小猫。">雨中等车</button><button type="button" data-image-prompt="小发髻纸人背着帆布包赶地铁，一边奔跑一边挥手，表情着急又可爱。">赶上这一班</button><button type="button" data-image-prompt="同一个小发髻纸人的四种下班心情：伸懒腰、喝咖啡、开心跳跃、抱猫休息。">下班四连</button></div>
+      <label for="image-access">创作者访问码</label><input id="image-access" type="password" autocomplete="off" placeholder="访问码仅用于本次请求，不保存"><div class="image-options"><label for="image-layout">构图<select id="image-layout"><option value="single">单幅场景</option><option value="sheet">四姿态角色图</option></select></label><label for="image-size">画幅<select id="image-size"><option value="1024x1024">方形 · 1:1</option><option value="1536x1024">横版 · 3:2</option><option value="1024x1536">竖版 · 2:3</option></select></label></div>
+      <p class="image-style">固定画风：钴蓝底 · 米白手绘线条 · 小发髻 · 修长比例</p>
+      <p id="image-service" role="status">正在检查图片服务…</p>
+      <details id="image-setup" hidden><summary>如何启用图片生成</summary><p>图片服务由站点管理员启用。暂不可用时，你仍可编辑 3D 角色并导出表情。</p><button type="button" class="action-btn" id="check-image-service">重新检查连接</button></details>
+      <div class="image-buttons"><button class="action-btn action-btn--primary" id="generate-image" type="submit" disabled>生成蓝图图片 ↗</button><button class="action-btn" id="cancel-image" type="button" hidden>取消等待</button></div>
+      <p class="image-disclosure">生成时仅将文字描述发送至 OpenAI；不上传本地模型或原图。结果为二维图片，需另行建模。</p>
+    </form>
+    <section class="image-result" aria-label="图片预览">
+      <div class="image-result-head"><span id="image-result-label">画风参考 · 原始蓝图</span><a id="download-generated-image" class="action-btn" download="蓝图纸人.png" hidden>下载 PNG ↓</a></div>
+      <div class="image-preview"><img id="generated-image" src="./blueprint-source.jpg" alt="原始蓝图画风参考，并非生成结果"><div id="image-loading" hidden><span class="image-spinner"></span><strong>正在绘制蓝图…</strong><span>通常需要一些时间，请稍候</span></div></div>
+      <p id="image-result-description">写下一个动作或小故事，生成结果会显示在这里。</p>
+      <p id="image-status" role="status" aria-live="polite"></p>
+    </section>
+  </div>
+</dialog>
+<script type="module" src="./src/scene.js"></script>
+<script type="module" src="./src/image-studio.js"></script>
+</body>
+</html>
