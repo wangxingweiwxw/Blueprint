@@ -1,8 +1,10 @@
 import {buildPrompt} from '../server/images.mjs';
+import {heritage} from './heritage.js';
 import {normalizePlan,POSES} from '../src/plan.js';
 const send=(data,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
 export async function handle(request,env,fetchImpl=fetch){
 const path=new URL(request.url).pathname;
+if(path==='/api/heritage')return heritage(request,env);
 if(path==='/api/health')return send({ok:true,service:'blueprint-paper-studio'});
 if(path==='/api/images/status')return send({configured:Boolean(env.OPENAI_API_KEY&&env.STUDIO_TOKEN),provider:'OpenAI',requiresAccessCode:true});
 if(path==='/api/status')return send({planConfigured:Boolean(env.AI_API_KEY&&env.AI_MODEL&&env.STUDIO_TOKEN),imagesConfigured:Boolean(env.OPENAI_API_KEY&&env.STUDIO_TOKEN)});

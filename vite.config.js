@@ -9,5 +9,5 @@ export default defineConfig(({mode})=>({
   }],
   server:{host:'127.0.0.1'},
   base: './',
-  build: { target: 'es2022', outDir: 'dist',rollupOptions:{input:{home:'index.html',studio:'studio.html',gallery:'paper-people.html'}} },
+  build: { target: 'es2022', outDir: 'dist',rollupOptions:{input:{home:'index.html',studio:'studio.html',gallery:'paper-people.html',heritage:'heritage.html'}} },
 }));

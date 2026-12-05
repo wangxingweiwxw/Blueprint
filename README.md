@@ -1,3 +1,13 @@
+# 蓝生万象 · 2026 知乎黑客松新增作品
+
+队伍：**看山有颗星**。以南通蓝印花布为灵感的 AI 花衣与 3D 纸人互动体验。
+
+[立即体验](https://blueprint.chipai.cc/heritage.html) · [计划书](https://blueprint.chipai.cc/submission/product-plan.pdf) · [演示视频](https://blueprint.chipai.cc/submission/demo.html) · [运行与实现说明](README_HERITAGE.md)
+
+以下保留既有 Blueprint 底座说明；新增作品的能力边界以 README_HERITAGE.md 为准。
+
+---
+
 # 蓝图纸人 · Blueprint Paper Studio
 
 参考赛博刘看山的产品组织方式，基于原有 Three.js 角色工程提供我的纸人、角色图鉴、创意工坊和浏览器本地作品库。保留 17 种动作姿态、10 种表情、换装、GLB 与透明 PNG 导出。

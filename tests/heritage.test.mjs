@@ -1,0 +1,8 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {heritage} from '../worker/heritage.js';import {recommend,MOTIFS} from '../src/heritage-data.js';
+const req=wish=>new Request('https://blueprint.chipai.cc/api/heritage',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({wish})});
+test('recommendations stay inside the curated motif set',()=>{for(const s of ['远行','生日','考试','新年','随意'])assert.ok(MOTIFS.some(m=>m.id===recommend(s)));});
+test('returns actual AI plan and attribution',async()=>{let called=false;const r=await heritage(req('祝福朋友'),{AI:{run:async()=>{called=true;return{response:'{"motif":"bird","caption":"一路有光"}'};}}});assert.equal(r.status,200);assert.equal((await r.json()).motif,'bird');assert.ok(called);});
+test('rejects unrecognized generated motif instead of pretending success',async()=>{const r=await heritage(req('祝福朋友'),{AI:{run:async()=>({response:'{"motif":"invented","caption":"hello"}'})}});assert.equal(r.status,502);});
+test('offline mode is an explicit service error',async()=>assert.equal((await heritage(req('祝福朋友'),{})).status,503));
+test('rate limit prevents model usage',async()=>{let called=false;const r=await heritage(req('祝福朋友'),{AI:{run:async()=>{called=true;}},HERITAGE_LIMITER:{limit:async()=>({success:false})}});assert.equal(r.status,429);assert.equal(called,false);});
+test('rejects oversize inputs and cross origin',async()=>{assert.equal((await heritage(req('字'.repeat(3000)),{})).status,413);const r=req('祝福朋友');r.headers.set('Origin','https://elsewhere.invalid');assert.equal((await heritage(r,{})).status,403);});

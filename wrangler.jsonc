@@ -16,5 +16,18 @@
       "pattern": "blueprint.chipai.cc",
       "custom_domain": true
     }
+  ],
+  "ai": {
+    "binding": "AI"
+  },
+  "ratelimits": [
+    {
+      "name": "HERITAGE_LIMITER",
+      "simple": {
+        "limit": 5,
+        "period": 60
+      },
+      "namespace_id": "2026120501"
+    }
   ]
 }
